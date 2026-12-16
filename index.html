@@ -182,3 +182,280 @@
 
     function getCategoryTheme(categoryName) {
       const categories = [...new Set(allBudgets.map(b => b.category))];
+      const idx = categories.indexOf(categoryName);
+      return PASTEL_THEMES[(idx >= 0 ? idx : 0) % PASTEL_THEMES.length];
+    }
+
+    document.getElementById('date-input').valueAsDate = new Date();
+
+    function formatWon(num) {
+      return Number(num).toLocaleString('ko-KR') + '원';
+    }
+
+    function setLoading(show) {
+      const el = document.getElementById('loading');
+      el.classList.toggle('hidden', !show);
+      el.classList.toggle('flex', show);
+    }
+
+    function setViewMode(mode) {
+      viewMode = mode;
+      const btnCat = document.getElementById('mode-by-category');
+      const btnMerged = document.getElementById('mode-merged-item');
+      const filterDiv = document.getElementById('filter-buttons');
+      const notice = document.getElementById('merged-notice');
+
+      if (mode === 'category') {
+        btnCat.className = 'px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-xs transition';
+        btnMerged.className = 'px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition';
+        filterDiv.classList.remove('hidden');
+        notice.classList.add('hidden');
+      } else {
+        btnMerged.className = 'px-3 py-1.5 rounded-lg bg-blue-600 text-white shadow-xs transition';
+        btnCat.className = 'px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition';
+        filterDiv.classList.add('hidden');
+        notice.classList.remove('hidden');
+      }
+      renderCards();
+    }
+
+    async function loadData() {
+      setLoading(true);
+      try {
+        const res = await fetch(SCRIPT_URL);
+        const data = await res.json();
+        allBudgets = data.budgets;
+        allLogs = data.logs;
+        renderAll();
+      } catch (err) {
+        alert("데이터를 불러오지 못했습니다. 웹 앱 URL과 권한 설정을 확인해주세요.");
+      }
+      setLoading(false);
+    }
+
+    function renderAll() {
+      const totAlloc = allBudgets.reduce((a, b) => a + b.allocated, 0);
+      const totUsed = allBudgets.reduce((a, b) => a + b.used, 0);
+      const totRem = totAlloc - totUsed;
+      const rate = totAlloc > 0 ? ((totUsed / totAlloc) * 100).toFixed(1) : 0;
+
+      document.getElementById('total-allocated').textContent = formatWon(totAlloc);
+      document.getElementById('total-used').textContent = formatWon(totUsed);
+      document.getElementById('total-remaining').textContent = formatWon(totRem);
+      document.getElementById('total-rate').textContent = rate + '%';
+
+      const categories = [...new Set(allBudgets.map(b => b.category))];
+      const catSelect = document.getElementById('category-select');
+      const currentCat = catSelect.value;
+      catSelect.innerHTML = '<option value="">사업 선택</option>' +
+        categories.map(c => `<option value="${c}">${c}</option>`).join('');
+      if (currentCat) catSelect.value = currentCat;
+
+      // 필터 버튼도 파스텔 색상과 연동
+      const filterDiv = document.getElementById('filter-buttons');
+      filterDiv.innerHTML = ['ALL', ...categories].map(c => {
+        if (c === 'ALL') {
+          return `<button onclick="setFilter('ALL')" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${
+            selectedCategory === 'ALL' ? 'bg-slate-800 text-white border-slate-800' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'
+          }">전체 보기</button>`;
+        }
+        const theme = getCategoryTheme(c);
+        const isActive = selectedCategory === c;
+        return `<button onclick="setFilter('${c}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition inline-flex items-center gap-1.5 ${
+          isActive ? theme.filterActive : theme.filterIdle
+        }">
+          <span class="w-2 h-2 rounded-full ${isActive ? 'bg-white' : theme.dot}"></span>${c}
+        </button>`;
+      }).join('');
+
+      renderCards();
+
+      const tbody = document.getElementById('log-table-body');
+      if (allLogs.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-slate-400">아직 등록된 지출 내역이 없습니다.</td></tr>';
+      } else {
+        tbody.innerHTML = allLogs.map(log => {
+          const theme = getCategoryTheme(log.category);
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="py-3 px-2 whitespace-nowrap">${log.date}</td>
+              <td class="py-3 px-2">
+                <span class="text-xs font-medium px-2 py-0.5 rounded-md ${theme.badge}">${log.category}</span>
+              </td>
+              <td class="py-3 px-2 font-medium">${log.item}</td>
+              <td class="py-3 px-2">${log.note}</td>
+              <td class="py-3 px-2 text-right font-semibold text-rose-600">${formatWon(log.amount)}</td>
+              <td class="py-3 px-2">${log.user}</td>
+              <td class="py-3 px-2 text-center whitespace-nowrap space-x-1">
+                <button onclick='startEdit(${JSON.stringify(log)})' class="text-xs px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700">수정</button>
+                <button onclick="deleteLog('${log.id}')" class="text-xs px-2 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-600">삭제</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+    }
+
+    function renderCards() {
+      const container = document.getElementById('budget-cards');
+
+      if (viewMode === 'category') {
+        const filtered = selectedCategory === 'ALL' ? allBudgets : allBudgets.filter(b => b.category === selectedCategory);
+        container.innerHTML = filtered.map(b => {
+          const pct = b.allocated > 0 ? Math.min(100, Math.round((b.used / b.allocated) * 100)) : 0;
+          const barColor = pct >= 90 ? 'bg-rose-500' : pct >= 70 ? 'bg-amber-500' : 'bg-blue-600';
+          const theme = getCategoryTheme(b.category);
+          return `
+            <div class="${theme.cardBg} p-5 rounded-2xl shadow-sm border ${theme.cardBorder} flex flex-col justify-between transition">
+              <div>
+                <span class="inline-block text-xs font-semibold px-2.5 py-0.5 rounded-md ${theme.badge}">${b.category}</span>
+                <h3 class="text-base font-bold text-slate-900 mt-2">${b.item}</h3>
+                <p class="text-xs text-slate-500 mt-0.5">${b.detail}</p>
+              </div>
+              <div class="mt-4 bg-white/80 p-3 rounded-xl border border-white">
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="text-slate-600">잔액 <strong class="text-slate-900 text-sm">${formatWon(b.remaining)}</strong></span>
+                  <span class="font-semibold text-slate-700">${pct}% 사용</span>
+                </div>
+                <div class="w-full bg-slate-200/70 rounded-full h-2 overflow-hidden">
+                  <div class="${barColor} h-2 rounded-full" style="width: ${pct}%"></div>
+                </div>
+                <div class="flex justify-between text-[11px] text-slate-500 mt-2">
+                  <span>배정: ${formatWon(b.allocated)}</span>
+                  <span>사용: ${formatWon(b.used)}</span>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } else {
+        const groupedMap = new Map();
+        allBudgets.forEach(b => {
+          const key = String(b.item).trim();
+          if (!groupedMap.has(key)) {
+            groupedMap.set(key, {
+              item: key,
+              allocated: 0,
+              used: 0,
+              remaining: 0,
+              sources: []
+            });
+          }
+          const g = groupedMap.get(key);
+          g.allocated += b.allocated;
+          g.used += b.used;
+          g.remaining += b.remaining;
+          g.sources.push(`${b.category} (${formatWon(b.remaining)})`);
+        });
+
+        const mergedList = Array.from(groupedMap.values());
+        container.innerHTML = mergedList.map(g => {
+          const pct = g.allocated > 0 ? Math.min(100, Math.round((g.used / g.allocated) * 100)) : 0;
+          const barColor = pct >= 90 ? 'bg-rose-500' : pct >= 70 ? 'bg-amber-500' : 'bg-emerald-600';
+          const isMultiple = g.sources.length > 1;
+          return `
+            <div class="bg-white p-5 rounded-2xl shadow-sm border ${isMultiple ? 'border-blue-200 ring-1 ring-blue-50' : 'border-slate-200'} flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-semibold ${isMultiple ? 'text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md' : 'text-slate-400'}">
+                    ${isMultiple ? `${g.sources.length}개 사업 합산` : '단일 사업 항목'}
+                  </span>
+                </div>
+                <h3 class="text-base font-bold text-slate-900 mt-1.5">${g.item}</h3>
+                <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">
+                  포함 내역(잔액): ${g.sources.join(' · ')}
+                </p>
+              </div>
+              <div class="mt-4">
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="text-slate-500">통합 잔액 <strong class="text-slate-900 text-sm">${formatWon(g.remaining)}</strong></span>
+                  <span class="font-semibold text-slate-600">${pct}% 사용</span>
+                </div>
+                <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                  <div class="${barColor} h-2 rounded-full" style="width: ${pct}%"></div>
+                </div>
+                <div class="flex justify-between text-[11px] text-slate-400 mt-2">
+                  <span>합산 배정: ${formatWon(g.allocated)}</span>
+                  <span>합산 사용: ${formatWon(g.used)}</span>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function setFilter(cat) {
+      selectedCategory = cat;
+      renderAll();
+    }
+
+    function updateItemOptions(selectedItem = '') {
+      const cat = document.getElementById('category-select').value;
+      const itemSelect = document.getElementById('item-select');
+      const items = allBudgets.filter(b => b.category === cat).map(b => b.item);
+      itemSelect.innerHTML = '<option value="">세부 항목 선택</option>' +
+        items.map(i => `<option value="${i}">${i}</option>`).join('');
+      if (selectedItem) itemSelect.value = selectedItem;
+    }
+
+    document.getElementById('expense-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const editId = document.getElementById('edit-id').value;
+      const payload = {
+        action: editId ? 'edit' : 'add',
+        id: editId,
+        category: document.getElementById('category-select').value,
+        item: document.getElementById('item-select').value,
+        date: document.getElementById('date-input').value,
+        amount: document.getElementById('amount-input').value,
+        note: document.getElementById('note-input').value,
+        user: document.getElementById('user-input').value
+      };
+
+      setLoading(true);
+      await fetch(SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify(payload)
+      });
+      resetForm();
+      await loadData();
+    });
+
+    function startEdit(log) {
+      document.getElementById('form-title').textContent = '✏️ 지출 내역 수정하기';
+      document.getElementById('edit-id').value = log.id;
+      document.getElementById('category-select').value = log.category;
+      updateItemOptions(log.item);
+      document.getElementById('date-input').value = log.date;
+      document.getElementById('amount-input').value = log.amount;
+      document.getElementById('note-input').value = log.note;
+      document.getElementById('user-input').value = log.user;
+      document.getElementById('submit-btn').textContent = '수정완료';
+      document.getElementById('cancel-btn').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetForm() {
+      document.getElementById('form-title').textContent = '✍️ 지출 내역 등록하기';
+      document.getElementById('expense-form').reset();
+      document.getElementById('edit-id').value = '';
+      document.getElementById('date-input').valueAsDate = new Date();
+      document.getElementById('submit-btn').textContent = '저장';
+      document.getElementById('cancel-btn').classList.add('hidden');
+    }
+
+    async function deleteLog(id) {
+      if (!confirm('이 지출 내역을 삭제하시겠습니까? 예산 잔액이 다시 복구됩니다.')) return;
+      setLoading(true);
+      await fetch(SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'delete', id })
+      });
+      await loadData();
+    }
+
+    loadData();
+  </script>
+</body>
+</html>
