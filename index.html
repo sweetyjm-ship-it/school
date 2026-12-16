@@ -12,7 +12,6 @@
 </head>
 <body class="text-slate-800">
 
-  <!-- ★★★ 아래 따옴표 안에 2단계에서 복사한 구글 Apps Script 웹 앱 URL을 넣으세요 ★★★ -->
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxE4QuDPhfxyxWYBtu_Mw8iZUNuLYKSX6GtrjeKU2N_4J7IxYWWi8ayrX39V0TmN-jPrQ/exec";
   </script>
@@ -72,12 +71,27 @@
       </form>
     </section>
 
-    <!-- 사업별 예산 현황 -->
+    <!-- 예산 잔액 현황 (개별 보기 / 동일 항목 합산 보기 전환) -->
     <section class="space-y-4">
-      <div class="flex flex-wrap justify-between items-center gap-2">
-        <h2 class="text-lg font-bold text-slate-900">📊 사업별·항목별 예산 잔액 현황</h2>
+      <div class="flex flex-wrap justify-between items-center gap-3">
+        <div class="flex flex-wrap items-center gap-3">
+          <h2 class="text-lg font-bold text-slate-900">📊 예산 잔액 현황</h2>
+          <div class="inline-flex rounded-xl bg-slate-200/80 p-1 text-xs font-semibold">
+            <button id="mode-by-category" onclick="setViewMode('category')" class="px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-xs transition">
+              사업별 개별 보기
+            </button>
+            <button id="mode-merged-item" onclick="setViewMode('merged')" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">
+              동일 항목 합산 보기
+            </button>
+          </div>
+        </div>
         <div id="filter-buttons" class="flex flex-wrap gap-1.5"></div>
       </div>
+
+      <p id="merged-notice" class="hidden text-xs text-blue-700 bg-blue-50 border border-blue-100 px-3.5 py-2.5 rounded-xl">
+        💡 서로 다른 사업에 속해 있더라도 <strong>항목 이름이 똑같은 예산</strong>(예: '협의비', '학급별 교육과정 운영비' 등)을 자동으로 합산하여 보여줍니다. (띄어쓰기까지 동일하게 입력하면 자동 합산됩니다.)
+      </p>
+
       <div id="budget-cards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </section>
 
@@ -112,6 +126,7 @@
     let allBudgets = [];
     let allLogs = [];
     let selectedCategory = 'ALL';
+    let viewMode = 'category'; // 'category' | 'merged'
 
     document.getElementById('date-input').valueAsDate = new Date();
 
@@ -125,11 +140,28 @@
       el.classList.toggle('flex', show);
     }
 
-    async function loadData() {
-      if (SCRIPT_URL.includes("여기에_웹앱_URL")) {
-        alert("HTML 파일 상단의 SCRIPT_URL에 구글 웹 앱 URL을 먼저 입력해주세요!");
-        return;
+    function setViewMode(mode) {
+      viewMode = mode;
+      const btnCat = document.getElementById('mode-by-category');
+      const btnMerged = document.getElementById('mode-merged-item');
+      const filterDiv = document.getElementById('filter-buttons');
+      const notice = document.getElementById('merged-notice');
+
+      if (mode === 'category') {
+        btnCat.className = 'px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-xs transition';
+        btnMerged.className = 'px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition';
+        filterDiv.classList.remove('hidden');
+        notice.classList.add('hidden');
+      } else {
+        btnMerged.className = 'px-3 py-1.5 rounded-lg bg-blue-600 text-white shadow-xs transition';
+        btnCat.className = 'px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition';
+        filterDiv.classList.add('hidden');
+        notice.classList.remove('hidden');
       }
+      renderCards();
+    }
+
+    async function loadData() {
       setLoading(true);
       try {
         const res = await fetch(SCRIPT_URL);
@@ -144,7 +176,6 @@
     }
 
     function renderAll() {
-      // 요약 계산
       const totAlloc = allBudgets.reduce((a, b) => a + b.allocated, 0);
       const totUsed = allBudgets.reduce((a, b) => a + b.used, 0);
       const totRem = totAlloc - totUsed;
@@ -155,7 +186,6 @@
       document.getElementById('total-remaining').textContent = formatWon(totRem);
       document.getElementById('total-rate').textContent = rate + '%';
 
-      // 사업 목록 세팅
       const categories = [...new Set(allBudgets.map(b => b.category))];
       const catSelect = document.getElementById('category-select');
       const currentCat = catSelect.value;
@@ -163,7 +193,6 @@
         categories.map(c => `<option value="${c}">${c}</option>`).join('');
       if (currentCat) catSelect.value = currentCat;
 
-      // 필터 버튼
       const filterDiv = document.getElementById('filter-buttons');
       filterDiv.innerHTML = ['ALL', ...categories].map(c => `
         <button onclick="setFilter('${c}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
@@ -171,36 +200,8 @@
         }">${c === 'ALL' ? '전체 보기' : c}</button>
       `).join('');
 
-      // 예산 카드 렌더링
-      const filtered = selectedCategory === 'ALL' ? allBudgets : allBudgets.filter(b => b.category === selectedCategory);
-      document.getElementById('budget-cards').innerHTML = filtered.map(b => {
-        const pct = b.allocated > 0 ? Math.min(100, Math.round((b.used / b.allocated) * 100)) : 0;
-        const barColor = pct >= 90 ? 'bg-rose-500' : pct >= 70 ? 'bg-amber-500' : 'bg-blue-600';
-        return `
-          <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col justify-between">
-            <div>
-              <span class="text-xs font-medium text-slate-500">${b.category}</span>
-              <h3 class="text-base font-bold text-slate-900 mt-0.5">${b.item}</h3>
-              <p class="text-xs text-slate-400 mt-0.5">${b.detail}</p>
-            </div>
-            <div class="mt-4">
-              <div class="flex justify-between text-xs mb-1">
-                <span class="text-slate-500">잔액 <strong class="text-slate-900 text-sm">${formatWon(b.remaining)}</strong></span>
-                <span class="font-semibold text-slate-600">${pct}% 사용</span>
-              </div>
-              <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
-                <div class="${barColor} h-2 rounded-full" style="width: ${pct}%"></div>
-              </div>
-              <div class="flex justify-between text-[11px] text-slate-400 mt-2">
-                <span>배정: ${formatWon(b.allocated)}</span>
-                <span>사용: ${formatWon(b.used)}</span>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
+      renderCards();
 
-      // 지출 내역 테이블 렌더링
       const tbody = document.getElementById('log-table-body');
       if (allLogs.length === 0) {
         tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-slate-400">아직 등록된 지출 내역이 없습니다.</td></tr>';
@@ -219,6 +220,95 @@
             </td>
           </tr>
         `).join('');
+      }
+    }
+
+    function renderCards() {
+      const container = document.getElementById('budget-cards');
+
+      if (viewMode === 'category') {
+        const filtered = selectedCategory === 'ALL' ? allBudgets : allBudgets.filter(b => b.category === selectedCategory);
+        container.innerHTML = filtered.map(b => {
+          const pct = b.allocated > 0 ? Math.min(100, Math.round((b.used / b.allocated) * 100)) : 0;
+          const barColor = pct >= 90 ? 'bg-rose-500' : pct >= 70 ? 'bg-amber-500' : 'bg-blue-600';
+          return `
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col justify-between">
+              <div>
+                <span class="text-xs font-medium text-slate-500">${b.category}</span>
+                <h3 class="text-base font-bold text-slate-900 mt-0.5">${b.item}</h3>
+                <p class="text-xs text-slate-400 mt-0.5">${b.detail}</p>
+              </div>
+              <div class="mt-4">
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="text-slate-500">잔액 <strong class="text-slate-900 text-sm">${formatWon(b.remaining)}</strong></span>
+                  <span class="font-semibold text-slate-600">${pct}% 사용</span>
+                </div>
+                <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                  <div class="${barColor} h-2 rounded-full" style="width: ${pct}%"></div>
+                </div>
+                <div class="flex justify-between text-[11px] text-slate-400 mt-2">
+                  <span>배정: ${formatWon(b.allocated)}</span>
+                  <span>사용: ${formatWon(b.used)}</span>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } else {
+        // 동일 항목(trim 기준)끼리 합산
+        const groupedMap = new Map();
+        allBudgets.forEach(b => {
+          const key = String(b.item).trim();
+          if (!groupedMap.has(key)) {
+            groupedMap.set(key, {
+              item: key,
+              allocated: 0,
+              used: 0,
+              remaining: 0,
+              sources: []
+            });
+          }
+          const g = groupedMap.get(key);
+          g.allocated += b.allocated;
+          g.used += b.used;
+          g.remaining += b.remaining;
+          g.sources.push(`${b.category} (${formatWon(b.remaining)})`);
+        });
+
+        const mergedList = Array.from(groupedMap.values());
+        container.innerHTML = mergedList.map(g => {
+          const pct = g.allocated > 0 ? Math.min(100, Math.round((g.used / g.allocated) * 100)) : 0;
+          const barColor = pct >= 90 ? 'bg-rose-500' : pct >= 70 ? 'bg-amber-500' : 'bg-emerald-600';
+          const isMultiple = g.sources.length > 1;
+          return `
+            <div class="bg-white p-5 rounded-2xl shadow-sm border ${isMultiple ? 'border-blue-200 ring-1 ring-blue-50' : 'border-slate-200'} flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-semibold ${isMultiple ? 'text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md' : 'text-slate-400'}">
+                    ${isMultiple ? `${g.sources.length}개 사업 합산` : '단일 사업 항목'}
+                  </span>
+                </div>
+                <h3 class="text-base font-bold text-slate-900 mt-1.5">${g.item}</h3>
+                <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">
+                  포함 내역(잔액): ${g.sources.join(' · ')}
+                </p>
+              </div>
+              <div class="mt-4">
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="text-slate-500">통합 잔액 <strong class="text-slate-900 text-sm">${formatWon(g.remaining)}</strong></span>
+                  <span class="font-semibold text-slate-600">${pct}% 사용</span>
+                </div>
+                <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                  <div class="${barColor} h-2 rounded-full" style="width: ${pct}%"></div>
+                </div>
+                <div class="flex justify-between text-[11px] text-slate-400 mt-2">
+                  <span>합산 배정: ${formatWon(g.allocated)}</span>
+                  <span>합산 사용: ${formatWon(g.used)}</span>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
       }
     }
 
