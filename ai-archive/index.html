@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>합일의 읽걷쓰AI 실천 사례</title>
+  <title>합일의 읽걷쓰AI 아카이브</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
@@ -20,7 +20,7 @@
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwZWQRSjYE7MJBLx_PNM2JBJrhqR5V2wuH-OGLQuRF68YNob0q7iVsU5ZVSfHJdTegFng/exec";
   </script>
 
-  <!-- 부드러운 파스텔 톤 상단 배너 (버튼 및 부제 삭제 + 감성 일러스트 삽입) -->
+  <!-- 부드러운 파스텔 톤 상단 배너 -->
   <header class="bg-gradient-to-r from-sky-100 via-indigo-100 to-purple-100 border-b border-indigo-200/60 overflow-hidden">
     <div class="max-w-6xl mx-auto px-5 py-8 md:py-10 flex flex-col sm:flex-row justify-between items-center gap-6">
       <div class="text-center sm:text-left">
@@ -35,35 +35,25 @@
       <!-- 읽걷쓰AI 테마 파스텔 일러스트 -->
       <div class="shrink-0">
         <svg class="w-44 h-32 md:w-52 md:h-36 drop-shadow-xs" viewBox="0 0 240 160" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="읽걷쓰AI 일러스트">
-          <!-- 배경 파스텔 원형 -->
           <circle cx="125" cy="82" r="64" fill="white" fill-opacity="0.72"/>
           <circle cx="62" cy="48" r="14" fill="#BAE6FD" fill-opacity="0.7"/>
           <circle cx="192" cy="116" r="18" fill="#DDD6FE" fill-opacity="0.7"/>
-
-          <!-- 펼쳐진 책 (읽기) -->
           <path d="M56 108C56 103.582 59.5817 100 64 100H116C118.209 100 120 101.791 120 104V132C120 129.791 118.209 128 116 128H64C59.5817 128 56 124.418 56 120V108Z" fill="#E0F2FE" stroke="#38BDF8" stroke-width="2.5" stroke-linejoin="round"/>
           <path d="M184 108C184 103.582 180.418 100 176 100H124C121.791 100 120 101.791 120 104V132C120 129.791 121.791 128 124 128H176C180.418 128 184 124.418 184 120V108Z" fill="#EDE9FE" stroke="#8B5CF6" stroke-width="2.5" stroke-linejoin="round"/>
           <line x1="72" y1="110" x2="106" y2="110" stroke="#7DD3FC" stroke-width="2.5" stroke-linecap="round"/>
           <line x1="72" y1="118" x2="98" y2="118" stroke="#7DD3FC" stroke-width="2.5" stroke-linecap="round"/>
           <line x1="134" y1="110" x2="168" y2="110" stroke="#C4B5FD" stroke-width="2.5" stroke-linecap="round"/>
           <line x1="134" y1="118" x2="160" y2="118" stroke="#C4B5FD" stroke-width="2.5" stroke-linecap="round"/>
-
-          <!-- AI 스마트 배지 & 전구/별빛 (AI · 탐구) -->
           <rect x="92" y="34" width="56" height="44" rx="14" fill="white" stroke="#6366F1" stroke-width="2.5"/>
           <circle cx="109" cy="54" r="3.5" fill="#6366F1"/>
           <circle cx="131" cy="54" r="3.5" fill="#6366F1"/>
           <path d="M111 65C114 68 126 68 129 65" stroke="#6366F1" stroke-width="2.5" stroke-linecap="round"/>
-          <!-- 안테나 -->
           <line x1="120" y1="22" x2="120" y2="34" stroke="#6366F1" stroke-width="2.5" stroke-linecap="round"/>
           <circle cx="120" cy="19" r="4" fill="#FBBF24"/>
-
-          <!-- 연필 (쓰기) -->
           <g transform="translate(154, 42) rotate(28)">
             <rect x="0" y="0" width="11" height="36" rx="3" fill="#FDE68A" stroke="#F59E0B" stroke-width="2"/>
             <path d="M0 36L5.5 45L11 36H0Z" fill="#FED7AA" stroke="#F59E0B" stroke-width="2" stroke-linejoin="round"/>
           </g>
-
-          <!-- 반짝임 포인트 -->
           <path d="M74 64L76.5 70.5L83 73L76.5 75.5L74 82L71.5 75.5L65 73L71.5 70.5L74 64Z" fill="#38BDF8"/>
           <path d="M174 30L175.5 34.5L180 36L175.5 37.5L174 42L172.5 37.5L168 36L172.5 34.5L174 30Z" fill="#A78BFA"/>
         </svg>
@@ -82,24 +72,34 @@
       </div>
     </section>
 
-    <!-- 결과물 사진 카드 갤러리 -->
+    <!-- 결과물 사진 및 PDF 카드 갤러리 -->
     <section id="gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></section>
   </main>
 
-  <!-- 사진 크게 보기 모달 -->
-  <div id="detail-modal" onclick="closeModalOnBg(event, 'detail-modal')" class="fixed inset-0 bg-slate-900/65 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-hidden shadow-2xl flex flex-col">
-      <div class="relative bg-slate-900 flex items-center justify-center">
-        <img id="modal-img" src="" alt="결과물 사진" class="w-full max-h-[72vh] object-contain" />
-        <button onclick="closeModal('detail-modal')" class="absolute top-4 right-4 bg-white/90 hover:bg-white text-slate-800 w-9 h-9 rounded-full flex items-center justify-center text-lg font-bold shadow-md">
-          ✕
-        </button>
-      </div>
-      <div class="p-5 md:p-6 flex flex-wrap items-center justify-between gap-2 bg-white">
-        <div class="flex items-center gap-2.5">
-          <span id="modal-category" class="text-xs font-semibold px-3 py-1 rounded-lg"></span>
-          <h2 id="modal-title" class="text-lg md:text-xl font-bold text-slate-800"></h2>
+  <!-- 크게 보기 모달 (이미지 및 구글 드라이브 PDF 뷰어 겸용) -->
+  <div id="detail-modal" onclick="closeModalOnBg(event, 'detail-modal')" class="fixed inset-0 bg-slate-900/70 backdrop-blur-xs hidden items-center justify-center p-3 md:p-6 z-50">
+    <div class="bg-white rounded-3xl max-w-5xl w-full max-h-[92vh] overflow-hidden shadow-2xl flex flex-col">
+      <!-- 상단 타이틀 바 -->
+      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between gap-3 bg-white">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span id="modal-category" class="shrink-0 text-xs font-semibold px-3 py-1 rounded-lg"></span>
+          <h2 id="modal-title" class="text-base md:text-lg font-bold text-slate-800 truncate"></h2>
         </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <a id="modal-newtab" href="#" target="_blank" rel="noopener noreferrer"
+            class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+            ↗ 새 창에서 보기
+          </a>
+          <button onclick="closeModal('detail-modal')" class="bg-slate-100 hover:bg-slate-200 text-slate-800 w-8 h-8 rounded-full flex items-center justify-center text-base font-bold transition">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- 본문 뷰어 영역 (사진 또는 PDF iframe) -->
+      <div class="relative bg-slate-900 flex-1 flex items-center justify-center overflow-hidden min-h-[55vh] md:min-h-[72vh]">
+        <img id="modal-img" src="" alt="결과물 사진" class="hidden w-full max-h-[78vh] object-contain" />
+        <iframe id="modal-pdf" src="" class="hidden w-full h-[75vh] md:h-[78vh] bg-white border-0" allow="autoplay"></iframe>
       </div>
     </div>
   </div>
@@ -113,7 +113,6 @@
     let allItems = [];
     let selectedCategory = 'ALL';
 
-    // 분야별 파스텔 톤 팔레트 (새 분야가 추가되어도 자동 순환 적용)
     const PASTEL_PALETTE = [
       {
         tabIdle: 'bg-sky-50 text-sky-800 border-sky-200 hover:bg-sky-100',
@@ -169,6 +168,20 @@
       const categories = [...new Set(allItems.map(i => i.category))];
       const idx = categories.indexOf(categoryName);
       return PASTEL_PALETTE[(idx >= 0 ? idx : 0) % PASTEL_PALETTE.length];
+    }
+
+    // 구글 드라이브 ID 추출 및 PDF/이미지 판별
+    function extractDriveId(url) {
+      if (!url) return '';
+      const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/id=([a-zA-Z0-9_-]+)/);
+      return match ? match[1] : '';
+    }
+
+    function isPdfItem(item) {
+      const titleLower = (item.title || '').toLowerCase();
+      const urlLower = (item.imageUrl || '').toLowerCase();
+      // 제목에 PDF가 포함되거나 구글 드라이브 파일 링크인 경우 미리보기 뷰어 지원
+      return titleLower.includes('pdf') || urlLower.includes('.pdf') || Boolean(extractDriveId(item.imageUrl));
     }
 
     function setLoading(show) {
@@ -248,20 +261,27 @@
 
       grid.innerHTML = filtered.map(item => {
         const style = getCategoryStyle(item.category);
+        const showPdfBadge = (item.title || '').toLowerCase().includes('pdf') || (item.imageUrl || '').toLowerCase().includes('.pdf');
         return `
           <article onclick='openDetail(${JSON.stringify(item).replace(/'/g, "&#39;")})'
             class="group bg-white rounded-2xl overflow-hidden shadow-2xs hover:shadow-lg border ${style.cardBorder} transition-all duration-200 cursor-pointer flex flex-col">
             <div class="aspect-video bg-slate-100 overflow-hidden relative">
               ${item.imageUrl
-                ? `<img src="${item.imageUrl}" alt="${item.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" onerror="this.src='https://placehold.co/800x450/f1f5f9/64748b?text=이미지를+불러올+수+없습니다'" />`
-                : `<div class="w-full h-full flex items-center justify-center text-slate-400 text-sm">사진 없음</div>`
+                ? `<img src="${item.imageUrl}" alt="${item.title}" class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300" onerror="this.src='https://placehold.co/800x450/f1f5f9/64748b?text=미리보기+불러오기+중'" />`
+                : `<div class="w-full h-full flex items-center justify-center text-slate-400 text-sm">자료 없음</div>`
               }
               <span class="absolute top-3 left-3 text-xs font-semibold backdrop-blur-xs px-2.5 py-1 rounded-lg shadow-2xs ${style.badge}">
                 ${item.category}
               </span>
+              ${showPdfBadge ? `
+                <span class="absolute top-3 right-3 text-[11px] font-bold bg-rose-500/90 text-white px-2 py-0.5 rounded-md shadow-2xs">
+                  📄 PDF
+                </span>
+              ` : ''}
             </div>
-            <div class="p-4 ${style.cardBg} flex-1 flex items-center">
+            <div class="p-4 ${style.cardBg} flex-1 flex items-center justify-between gap-2">
               <h3 class="text-base font-bold text-slate-800 group-hover:text-indigo-700 transition">${item.title}</h3>
+              <span class="text-xs text-slate-400 group-hover:text-indigo-500 shrink-0">보기 →</span>
             </div>
           </article>
         `;
@@ -270,11 +290,33 @@
 
     function openDetail(item) {
       const style = getCategoryStyle(item.category);
-      document.getElementById('modal-img').src = item.imageUrl || 'https://placehold.co/800x450/f1f5f9/64748b?text=사진+없음';
       const catEl = document.getElementById('modal-category');
       catEl.textContent = item.category;
       catEl.className = `text-xs font-semibold px-3 py-1 rounded-lg ${style.badge}`;
       document.getElementById('modal-title').textContent = item.title;
+
+      const imgEl = document.getElementById('modal-img');
+      const pdfEl = document.getElementById('modal-pdf');
+      const newTabEl = document.getElementById('modal-newtab');
+
+      const driveId = extractDriveId(item.imageUrl);
+      const isPdf = (item.title || '').toLowerCase().includes('pdf') || (item.imageUrl || '').toLowerCase().includes('.pdf');
+
+      if (driveId && isPdf) {
+        // 구글 드라이브 PDF인 경우: 페이지 넘김이 가능한 구글 드라이브 내장 뷰어 표시
+        imgEl.classList.add('hidden');
+        pdfEl.classList.remove('hidden');
+        pdfEl.src = `https://drive.google.com/file/d/${driveId}/preview`;
+        newTabEl.href = `https://drive.google.com/file/d/${driveId}/view`;
+      } else {
+        // 일반 사진인 경우: 고화질 이미지 표시
+        pdfEl.classList.add('hidden');
+        pdfEl.src = '';
+        imgEl.classList.remove('hidden');
+        imgEl.src = item.imageUrl || 'https://placehold.co/800x450/f1f5f9/64748b?text=사진+없음';
+        newTabEl.href = driveId ? `https://drive.google.com/file/d/${driveId}/view` : (item.imageUrl || '#');
+      }
+
       const modal = document.getElementById('detail-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -284,6 +326,7 @@
       const modal = document.getElementById(id);
       modal.classList.add('hidden');
       modal.classList.remove('flex');
+      document.getElementById('modal-pdf').src = '';
     }
 
     function closeModalOnBg(e, id) {
