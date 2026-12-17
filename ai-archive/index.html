@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2027 AI중점학교 운영 결과 아카이브</title>
+  <title>합일의 읽걷쓰AI 실천 사례</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
@@ -20,27 +20,53 @@
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwZWQRSjYE7MJBLx_PNM2JBJrhqR5V2wuH-OGLQuRF68YNob0q7iVsU5ZVSfHJdTegFng/exec";
   </script>
 
-  <!-- 부드러운 파스텔 톤 상단 배너 -->
-  <header class="bg-gradient-to-r from-sky-100 via-indigo-100 to-purple-100 border-b border-indigo-200/60">
-    <div class="max-w-6xl mx-auto px-5 py-10 md:py-12 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-      <div>
-        <span class="inline-block text-xs font-semibold bg-white/80 text-indigo-700 border border-indigo-200/70 px-3 py-1 rounded-full mb-2.5 shadow-2xs">
+  <!-- 부드러운 파스텔 톤 상단 배너 (버튼 및 부제 삭제 + 감성 일러스트 삽입) -->
+  <header class="bg-gradient-to-r from-sky-100 via-indigo-100 to-purple-100 border-b border-indigo-200/60 overflow-hidden">
+    <div class="max-w-6xl mx-auto px-5 py-8 md:py-10 flex flex-col sm:flex-row justify-between items-center gap-6">
+      <div class="text-center sm:text-left">
+        <span class="inline-block text-xs font-semibold bg-white/85 text-indigo-700 border border-indigo-200/70 px-3 py-1 rounded-full mb-3 shadow-2xs">
           ✨ AI · 디지털 교육혁신 결과 공유관
         </span>
-        <h1 class="text-2xl md:text-3xl font-bold tracking-tight text-slate-800">
-          AI중점학교 운영 결과물 포트폴리오
+        <h1 class="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-slate-800">
+          합일의 읽걷쓰AI 실천 사례
         </h1>
-        <p class="text-sm md:text-base text-slate-600 mt-1.5">
-          수업 사례, 학생 산출물, 교원 연수 및 행사 사진을 분야별로 한눈에 살펴보세요.
-        </p>
       </div>
-      <div class="flex gap-2">
-        <button onclick="openAddModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-4 py-2.5 rounded-xl text-sm shadow-xs transition">
-          ➕ 결과물 등록
-        </button>
-        <button onclick="loadData()" class="bg-white/85 hover:bg-white text-slate-700 border border-slate-200/80 font-medium px-3.5 py-2.5 rounded-xl text-sm shadow-2xs transition">
-          🔄 새로고침
-        </button>
+
+      <!-- 읽걷쓰AI 테마 파스텔 일러스트 -->
+      <div class="shrink-0">
+        <svg class="w-44 h-32 md:w-52 md:h-36 drop-shadow-xs" viewBox="0 0 240 160" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="읽걷쓰AI 일러스트">
+          <!-- 배경 파스텔 원형 -->
+          <circle cx="125" cy="82" r="64" fill="white" fill-opacity="0.72"/>
+          <circle cx="62" cy="48" r="14" fill="#BAE6FD" fill-opacity="0.7"/>
+          <circle cx="192" cy="116" r="18" fill="#DDD6FE" fill-opacity="0.7"/>
+
+          <!-- 펼쳐진 책 (읽기) -->
+          <path d="M56 108C56 103.582 59.5817 100 64 100H116C118.209 100 120 101.791 120 104V132C120 129.791 118.209 128 116 128H64C59.5817 128 56 124.418 56 120V108Z" fill="#E0F2FE" stroke="#38BDF8" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M184 108C184 103.582 180.418 100 176 100H124C121.791 100 120 101.791 120 104V132C120 129.791 121.791 128 124 128H176C180.418 128 184 124.418 184 120V108Z" fill="#EDE9FE" stroke="#8B5CF6" stroke-width="2.5" stroke-linejoin="round"/>
+          <line x1="72" y1="110" x2="106" y2="110" stroke="#7DD3FC" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="72" y1="118" x2="98" y2="118" stroke="#7DD3FC" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="134" y1="110" x2="168" y2="110" stroke="#C4B5FD" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="134" y1="118" x2="160" y2="118" stroke="#C4B5FD" stroke-width="2.5" stroke-linecap="round"/>
+
+          <!-- AI 스마트 배지 & 전구/별빛 (AI · 탐구) -->
+          <rect x="92" y="34" width="56" height="44" rx="14" fill="white" stroke="#6366F1" stroke-width="2.5"/>
+          <circle cx="109" cy="54" r="3.5" fill="#6366F1"/>
+          <circle cx="131" cy="54" r="3.5" fill="#6366F1"/>
+          <path d="M111 65C114 68 126 68 129 65" stroke="#6366F1" stroke-width="2.5" stroke-linecap="round"/>
+          <!-- 안테나 -->
+          <line x1="120" y1="22" x2="120" y2="34" stroke="#6366F1" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="120" cy="19" r="4" fill="#FBBF24"/>
+
+          <!-- 연필 (쓰기) -->
+          <g transform="translate(154, 42) rotate(28)">
+            <rect x="0" y="0" width="11" height="36" rx="3" fill="#FDE68A" stroke="#F59E0B" stroke-width="2"/>
+            <path d="M0 36L5.5 45L11 36H0Z" fill="#FED7AA" stroke="#F59E0B" stroke-width="2" stroke-linejoin="round"/>
+          </g>
+
+          <!-- 반짝임 포인트 -->
+          <path d="M74 64L76.5 70.5L83 73L76.5 75.5L74 82L71.5 75.5L65 73L71.5 70.5L74 64Z" fill="#38BDF8"/>
+          <path d="M174 30L175.5 34.5L180 36L175.5 37.5L174 42L172.5 37.5L168 36L172.5 34.5L174 30Z" fill="#A78BFA"/>
+        </svg>
       </div>
     </div>
   </header>
@@ -78,38 +104,9 @@
     </div>
   </div>
 
-  <!-- 웹에서 직접 등록하기 모달 -->
-  <div id="add-modal" onclick="closeModalOnBg(event, 'add-modal')" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-3xl max-w-md w-full p-6 md:p-7 shadow-2xl space-y-4">
-      <div class="flex justify-between items-center">
-        <h3 class="text-lg font-bold text-slate-800">📸 새 결과물 등록하기</h3>
-        <button onclick="closeModal('add-modal')" class="text-slate-400 hover:text-slate-600 text-xl">✕</button>
-      </div>
-      <form id="add-form" class="space-y-3.5 text-sm">
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">영역(분야)</label>
-          <input type="text" id="in-category" placeholder="예: AI 수업 사례, 교원 연수, 학생 산출물" required class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-indigo-400" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">제목</label>
-          <input type="text" id="in-title" placeholder="예: 5학년 AI 융합 프로젝트 수업" required class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-indigo-400" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">구글 드라이브 사진 공유 링크</label>
-          <input type="url" id="in-image" placeholder="https://drive.google.com/file/d/..." required class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-indigo-400" />
-          <p class="text-[11px] text-slate-400 mt-1">* 구글 드라이브에서 사진 우클릭 → 공유 → 링크 복사로 붙여넣으세요.</p>
-        </div>
-        <div class="pt-2 flex justify-end gap-2">
-          <button type="button" onclick="closeModal('add-modal')" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-600 font-medium">취소</button>
-          <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold">저장하기</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
   <!-- 로딩 표시 -->
   <div id="loading" class="fixed inset-0 bg-slate-900/20 backdrop-blur-xs hidden items-center justify-center z-50">
-    <div class="bg-white px-6 py-4 rounded-2xl shadow-lg font-semibold text-slate-700">결과물 불러오는 중...</div>
+    <div class="bg-white px-6 py-4 rounded-2xl shadow-lg font-semibold text-slate-700">사례 불러오는 중...</div>
   </div>
 
   <script>
@@ -244,7 +241,7 @@
       if (filtered.length === 0) {
         grid.innerHTML = `
           <div class="col-span-full bg-white rounded-2xl p-12 text-center border border-slate-200/80 text-slate-400">
-            등록된 결과물이 없습니다. 오른쪽 위 <strong>[➕ 결과물 등록]</strong> 버튼이나 구글 시트에서 자료를 추가해 보세요!
+            등록된 실천 사례가 없습니다. 연결된 구글 시트에 자료를 추가해 보세요!
           </div>`;
         return;
       }
@@ -283,12 +280,6 @@
       modal.classList.add('flex');
     }
 
-    function openAddModal() {
-      const modal = document.getElementById('add-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
     function closeModal(id) {
       const modal = document.getElementById(id);
       modal.classList.add('hidden');
@@ -298,25 +289,6 @@
     function closeModalOnBg(e, id) {
       if (e.target.id === id) closeModal(id);
     }
-
-    document.getElementById('add-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const payload = {
-        action: 'add',
-        category: document.getElementById('in-category').value,
-        title: document.getElementById('in-title').value,
-        imageUrl: document.getElementById('in-image').value
-      };
-
-      closeModal('add-modal');
-      setLoading(true);
-      await fetch(SCRIPT_URL, {
-        method: 'POST',
-        body: JSON.stringify(payload)
-      });
-      document.getElementById('add-form').reset();
-      await loadData();
-    });
 
     loadData();
   </script>
